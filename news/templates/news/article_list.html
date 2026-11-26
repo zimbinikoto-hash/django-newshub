@@ -1,0 +1,41 @@
+
+{% extends 'news/base.html' %}
+
+{% block title %}Latest News | NewsHub{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Latest News</h1>
+    <p>Stay informed with the latest stories and updates.</p>
+</div>
+
+{% for article in articles %}
+    <article class="article-card">
+        <h2>
+            <a href="{% url 'article_detail' article.id %}">
+                {{ article.title }}
+            </a>
+        </h2>
+
+        <p>{{ article.content|truncatewords:30 }}</p>
+
+        <div class="article-meta">
+            <span>By {{ article.author.username }}</span>
+            |
+            <span>{{ article.created_at|date:"M. d, Y" }}</span>
+        </div>
+
+        <p>
+            <a class="text-link" href="{% url 'article_detail' article.id %}">
+                Read full article →
+            </a>
+        </p>
+    </article>
+{% empty %}
+    <article class="article-card">
+        <p>No approved articles are available yet.</p>
+    </article>
+{% endfor %}
+
+{% endblock %}

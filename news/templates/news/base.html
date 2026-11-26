@@ -1,0 +1,42 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}NewsHub{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'news/css/style.css' %}">
+</head>
+<body>
+
+    <header class="navbar">
+        <a class="brand" href="{% url 'article_list' %}">NEWSHUB</a>
+
+        <nav>
+            <a href="{% url 'article_list' %}">Latest News</a>
+
+            {% if user.is_authenticated %}
+                <span>Welcome, {{ user.username }}</span>
+
+                <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button class="btn" type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="container">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; {% now "Y" %} NewsHub. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

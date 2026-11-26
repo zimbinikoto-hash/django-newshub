@@ -1,0 +1,35 @@
+
+{% extends 'news/base.html' %}
+
+{% block title %}{{ article.title }} | NewsHub{% endblock %}
+
+{% block content %}
+
+<article class="article-card">
+    <p class="article-meta">
+        Published {{ article.created_at|date:"M. d, Y" }}
+    </p>
+
+    <h1>{{ article.title }}</h1>
+
+    <p class="article-meta">
+        By {{ article.author.username }}
+        {% if article.publisher %}
+            | {{ article.publisher.name }}
+        {% endif %}
+    </p>
+
+    <hr>
+
+    <div>
+        {{ article.content|linebreaks }}
+    </div>
+
+    <p>
+        <a class="text-link" href="{% url 'article_list' %}">
+            ← Back to Latest News
+        </a>
+    </p>
+</article>
+
+{% endblock %}

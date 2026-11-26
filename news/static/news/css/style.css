@@ -1,0 +1,179 @@
+
+/* General page styling */
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background-color: #f4f6f9;
+    color: #263238;
+    line-height: 1.6;
+}
+
+/* Navigation */
+.navbar {
+    background-color: #172b4d;
+    color: #ffffff;
+    padding: 16px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.navbar a {
+    color: #ffffff;
+    text-decoration: none;
+    margin-right: 18px;
+}
+
+.navbar a:hover {
+    color: #f0b35a;
+}
+
+.brand {
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* Main content */
+.container {
+    width: 84%;
+    max-width: 1100px;
+    margin: 40px auto;
+}
+
+.page-heading {
+    margin-bottom: 28px;
+}
+
+.page-heading h1 {
+    color: #172b4d;
+    font-size: 34px;
+    margin-bottom: 5px;
+}
+
+/* Article cards */
+.article-card {
+    background: #ffffff;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    border: 1px solid #e5e9f0;
+    box-shadow: 0 3px 12px rgba(23, 43, 77, 0.05);
+}
+
+.article-card h2 {
+    margin-top: 0;
+    font-size: 23px;
+}
+
+.article-card h2 a {
+    color: #172b4d;
+    text-decoration: none;
+}
+
+.article-card h2 a:hover {
+    color: #bd7828;
+}
+
+.article-meta {
+    color: #718096;
+    font-size: 13px;
+}
+
+/* Buttons and links */
+.btn {
+    display: inline-block;
+    background: #bd7828;
+    color: #ffffff;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 5px;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.btn:hover {
+    background: #985d1c;
+}
+
+.text-link {
+    color: #bd7828;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+/* Forms */
+.form-card {
+    background: #ffffff;
+    max-width: 550px;
+    margin: 45px auto;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 3px 15px rgba(23, 43, 77, 0.08);
+}
+
+input, textarea, select {
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #d5dce5;
+    border-radius: 5px;
+    margin-top: 5px;
+}
+
+/* Footer */
+.footer {
+    text-align: center;
+    color: #718096;
+    padding: 25px;
+    margin-top: 50px;
+}
+
+/* Mobile layout */
+@media (max-width: 650px) {
+    .navbar {
+        padding: 16px 5%;
+    }
+
+    .container {
+        width: 90%;
+        margin-top: 25px;
+    }
+
+    .page-heading h1 {
+        font-size: 27px;
+    }
+
+    .article-card {
+        padding: 18px;
+    }
+}
+
+
+/* Subscription management */
+.subscription-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid #e5e9f0;
+}
+
+.subscription-item form {
+    margin: 0;
+}
+
+.subscription-item:last-child {
+    border-bottom: none;
+}
+
+@media (max-width: 500px) {
+    .subscription-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

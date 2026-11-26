@@ -1,0 +1,56 @@
+
+{% extends 'news/base.html' %}
+
+{% block title %}Pending Articles | NewsHub{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Articles Awaiting Approval</h1>
+    <p>Review submitted articles before publication.</p>
+</div>
+
+{% for article in articles %}
+    <article class="article-card">
+        <h2>{{ article.title }}</h2>
+
+        <p>{{ article.content|truncatewords:60 }}</p>
+
+        <p class="article-meta">
+            Author: {{ article.author.username }}
+        </p>
+
+        <p class="article-meta">
+            Publisher:
+            {% if article.publisher %}
+                {{ article.publisher.name }}
+            {% else %}
+                Independent
+            {% endif %}
+        </p>
+
+        <p class="article-meta">
+            Submitted: {{ article.created_at|date:"M. d, Y" }}
+        </p>
+
+        <p><strong>Status:</strong> Awaiting approval</p>
+
+        <form method="post" action="{% url 'approve_article' article.id %}">
+            {% csrf_token %}
+            <button class="btn" type="submit">Approve Article</button>
+        </form>
+    </article>
+
+{% empty %}
+    <article class="article-card">
+        <p>No articles are awaiting approval.</p>
+    </article>
+{% endfor %}
+
+<p>
+    <a class="text-link" href="{% url 'article_list' %}">
+        ← Back to homepage
+    </a>
+</p>
+
+{% endblock %}

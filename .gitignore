@@ -1,0 +1,19 @@
+# Environment variables and secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+myenv/
+
+# Database files and backups
+db.sqlite3
+db_sqlite_backup.sqlite3
+sqlite_backup.json
+
+# Django generated files
+staticfiles/

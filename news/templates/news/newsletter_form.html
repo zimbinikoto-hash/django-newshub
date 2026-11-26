@@ -1,0 +1,27 @@
+
+{% extends 'news/base.html' %}
+
+{% block title %}{{ page_title }} | NewsHub{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+    <h1>{{ page_title }}</h1>
+    <p>Create or update your newsletter below.</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button class="btn" type="submit">{{ button_text }}</button>
+    </form>
+
+    <p>
+        <a class="text-link" href="{% url 'newsletter_list' %}">
+            ← Back to Newsletters
+        </a>
+    </p>
+</div>
+
+{% endblock %}
