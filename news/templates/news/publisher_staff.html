@@ -1,0 +1,56 @@
+
+{% extends 'news/base.html' %}
+
+{% block title %}Manage Staff | NewsHub{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <h1>Manage Your Publishing Team</h1>
+
+    <p>Organisation: {{ publisher.name }}</p>
+
+    <p>
+        Select the journalists and editors who belong to your
+        publishing organisation.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <h2>Journalists</h2>
+
+        {{ form.journalists }}
+
+        {% if form.journalists.errors %}
+            <div class="error-message">
+                {{ form.journalists.errors }}
+            </div>
+        {% endif %}
+
+        <h2>Editors</h2>
+
+        {{ form.editors }}
+
+        {% if form.editors.errors %}
+            <div class="error-message">
+                {{ form.editors.errors }}
+            </div>
+        {% endif %}
+
+        <div class="form-actions">
+            <button class="btn" type="submit">
+                Save Staff Assignments
+            </button>
+
+            <a class="btn" href="{% url 'dashboard' %}">
+                Back to Dashboard
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

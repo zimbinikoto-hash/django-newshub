@@ -1,4 +1,3 @@
-
 {% extends 'news/base.html' %}
 
 {% block title %}Subscriptions | NewsHub{% endblock %}
@@ -17,10 +16,11 @@
         <div class="subscription-item">
             <strong>{{ publisher.name }}</strong>
 
-            <form method="post" action="{% url 'subscribe_publisher' publisher.id %}">
+            <form method="post"
+                  action="{% url 'subscribe_publisher' publisher.id %}">
                 {% csrf_token %}
 
-                {% if publisher in user.subscribed_publishers.all %}
+                {% if publisher in subscribed_publishers %}
                     <button class="btn" type="submit">Unsubscribe</button>
                 {% else %}
                     <button class="btn" type="submit">Subscribe</button>
@@ -39,10 +39,11 @@
         <div class="subscription-item">
             <strong>{{ journalist.username }}</strong>
 
-            <form method="post" action="{% url 'subscribe_journalist' journalist.id %}">
+            <form method="post"
+                  action="{% url 'subscribe_journalist' journalist.id %}">
                 {% csrf_token %}
 
-                {% if journalist in user.subscribed_journalists.all %}
+                {% if journalist in subscribed_journalists %}
                     <button class="btn" type="submit">Unsubscribe</button>
                 {% else %}
                     <button class="btn" type="submit">Subscribe</button>

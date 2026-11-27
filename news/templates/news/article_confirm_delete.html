@@ -1,0 +1,31 @@
+
+{% extends 'news/base.html' %}
+
+{% block title %}Delete Article | NewsHub{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <h1>Delete Article</h1>
+
+    <p>
+        Are you sure you want to delete
+        <strong>{{ article.title }}</strong>?
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <button class="btn" type="submit">
+            Confirm Delete
+        </button>
+
+        <a class="btn" href="{% url 'dashboard' %}">
+            Cancel
+        </a>
+    </form>
+
+</div>
+
+{% endblock %}

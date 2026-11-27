@@ -5,14 +5,21 @@ from django.contrib.auth.models import AbstractUser
 
 class Publisher(models.Model):
     """
-    Represents a news organisation that employs journalists
-    and editors and publishes news articles.
+    Represents a news organisation owned by a Publisher user.
     """
 
     name = models.CharField(max_length=255, unique=True)
     description = models.TextField(blank=True)
     website = models.URLField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    owner = models.OneToOneField(
+        'CustomUser',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='owned_publisher'
+    )
 
     journalists = models.ManyToManyField(
         'CustomUser',
@@ -98,7 +105,7 @@ class Newsletter(models.Model):
 
 class CustomUser(AbstractUser):
     """
-    Custom user model with reader, journalist and editor roles.
+    Custom user model with reader, journalist, editor and publisher roles.
     """
 
     class Role(models.TextChoices):
@@ -106,6 +113,7 @@ class CustomUser(AbstractUser):
         READER = 'READER', 'Reader'
         JOURNALIST = 'JOURNALIST', 'Journalist'
         EDITOR = 'EDITOR', 'Editor'
+        PUBLISHER = 'PUBLISHER', 'Publisher'
 
     role = models.CharField(
         max_length=20,

@@ -2,7 +2,12 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Article, CustomUser, Newsletter
+from .models import (
+    Article,
+    CustomUser,
+    Newsletter,
+    Publisher,
+)
 
 
 class NewsletterForm(forms.ModelForm):
@@ -14,7 +19,7 @@ class NewsletterForm(forms.ModelForm):
 
 
 class ArticleForm(forms.ModelForm):
-    """Form for journalists to create and update news articles."""
+    """Form for journalists to create and update articles."""
 
     class Meta:
         model = Article
@@ -38,3 +43,31 @@ class CustomUserCreationForm(UserCreationForm):
             )
 
         return email
+
+
+class PublisherForm(forms.ModelForm):
+    """Form for creating a publisher organisation."""
+
+    class Meta:
+        model = Publisher
+        fields = ['name', 'description', 'website']
+
+
+class PublisherStaffForm(forms.Form):
+    """Form for assigning journalists and editors to a publisher."""
+
+    journalists = forms.ModelMultipleChoiceField(
+        queryset=CustomUser.objects.filter(
+            role=CustomUser.Role.JOURNALIST
+        ).order_by('username'),
+        required=False,
+        widget=forms.CheckboxSelectMultiple
+    )
+
+    editors = forms.ModelMultipleChoiceField(
+        queryset=CustomUser.objects.filter(
+            role=CustomUser.Role.EDITOR
+        ).order_by('username'),
+        required=False,
+        widget=forms.CheckboxSelectMultiple
+    )

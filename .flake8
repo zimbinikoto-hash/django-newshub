@@ -1,4 +1,4 @@
-﻿[flake8]
+[flake8]
 max-line-length = 79
 extend-exclude =
     .git,

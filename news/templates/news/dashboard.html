@@ -1,0 +1,242 @@
+
+{% extends 'news/base.html' %}
+
+{% block title %}Dashboard | NewsHub{% endblock %}
+
+{% block content %}
+
+<div class="form-card">
+
+    <h1>{{ user.get_role_display }} Dashboard</h1>
+
+    <p>Welcome, {{ user.username }}.</p>
+
+    {% if user.role == 'READER' %}
+
+        <h2>Reader Dashboard</h2>
+
+        <p>You can read articles and newsletters and manage your subscriptions.</p>
+
+        <a href="{% url 'article_list' %}">
+            Read Articles
+        </a>
+
+        <br><br>
+
+        <a href="{% url 'newsletter_list' %}">
+            View Newsletters
+        </a>
+
+        <br><br>
+
+        <a href="{% url 'subscription_list' %}">
+            Manage Subscriptions
+        </a>
+
+        <h3>Your Subscribed Publishers</h3>
+
+        {% for publisher in subscribed_publishers %}
+            <p>{{ publisher.name }}</p>
+        {% empty %}
+            <p>No publisher subscriptions yet.</p>
+        {% endfor %}
+
+        <h3>Your Subscribed Journalists</h3>
+
+        {% for journalist in subscribed_journalists %}
+            <p>{{ journalist.username }}</p>
+        {% empty %}
+            <p>No journalist subscriptions yet.</p>
+        {% endfor %}
+
+
+    {% elif user.role == 'JOURNALIST' %}
+
+        <h2>Journalist Dashboard</h2>
+
+        <a href="{% url 'article_create' %}">
+            Create Article
+        </a>
+
+        <br><br>
+
+        <a href="{% url 'newsletter_create' %}">
+            Create Newsletter
+        </a>
+
+        <br><br>
+
+        <a href="{% url 'newsletter_list' %}">
+            View Newsletters
+        </a>
+
+        <h3>My Articles</h3>
+
+        {% for article in articles %}
+
+            <div>
+                <h4>{{ article.title }}</h4>
+
+                <p>
+                    {% if article.approved %}
+                        Approved
+                    {% else %}
+                        Awaiting Approval
+                    {% endif %}
+                </p>
+
+                <a href="{% url 'article_update' article.id %}">
+                    Edit
+                </a>
+
+                <a href="{% url 'article_delete' article.id %}">
+                    Delete
+                </a>
+            </div>
+
+        {% empty %}
+            <p>You have not created any articles yet.</p>
+        {% endfor %}
+
+        <h3>My Newsletters</h3>
+
+        {% for newsletter in newsletters %}
+
+            <div>
+                <h4>{{ newsletter.title }}</h4>
+
+                <a href="{% url 'newsletter_update' newsletter.id %}">
+                    Edit
+                </a>
+
+                <a href="{% url 'newsletter_delete' newsletter.id %}">
+                    Delete
+                </a>
+            </div>
+
+        {% empty %}
+            <p>You have not created any newsletters yet.</p>
+        {% endfor %}
+
+
+    {% elif user.role == 'EDITOR' %}
+
+        <h2>Editor Dashboard</h2>
+
+        <a href="{% url 'pending_articles' %}">
+            Review Pending Articles
+        </a>
+
+        <br><br>
+
+        <a href="{% url 'newsletter_list' %}">
+            View Newsletters
+        </a>
+
+        <h3>All Articles</h3>
+
+        {% for article in articles %}
+
+            <div>
+                <h4>{{ article.title }}</h4>
+
+                <p>Author: {{ article.author.username }}</p>
+
+                <p>
+                    {% if article.approved %}
+                        Approved
+                    {% else %}
+                        Awaiting Approval
+                    {% endif %}
+                </p>
+
+                <a href="{% url 'article_update' article.id %}">
+                    Edit
+                </a>
+
+                <a href="{% url 'article_delete' article.id %}">
+                    Delete
+                </a>
+
+            </div>
+
+        {% empty %}
+            <p>No articles available.</p>
+        {% endfor %}
+
+        <h3>All Newsletters</h3>
+
+        {% for newsletter in newsletters %}
+
+            <div>
+                <h4>{{ newsletter.title }}</h4>
+
+                <p>Author: {{ newsletter.author.username }}</p>
+
+                <a href="{% url 'newsletter_update' newsletter.id %}">
+                    Edit
+                </a>
+
+                <a href="{% url 'newsletter_delete' newsletter.id %}">
+                    Delete
+                </a>
+            </div>
+
+        {% empty %}
+            <p>No newsletters available.</p>
+        {% endfor %}
+
+
+    {% elif user.role == 'PUBLISHER' %}
+
+        <h2>Publisher Dashboard</h2>
+
+        {% if publisher %}
+
+            <h3>{{ publisher.name }}</h3>
+
+            <p>{{ publisher.description }}</p>
+
+            {% if publisher.website %}
+                <p>
+                    <a href="{{ publisher.website }}" target="_blank" rel="noopener noreferrer">
+                        Visit Website
+                    </a>
+                </p>
+            {% endif %}
+
+            <a href="{% url 'publisher_manage_staff' %}">
+                Manage Journalists and Editors
+            </a>
+
+            <h3>Journalists</h3>
+
+            {% for journalist in journalists %}
+                <p>{{ journalist.username }}</p>
+            {% empty %}
+                <p>No journalists assigned.</p>
+            {% endfor %}
+
+            <h3>Editors</h3>
+
+            {% for editor in editors %}
+                <p>{{ editor.username }}</p>
+            {% empty %}
+                <p>No editors assigned.</p>
+            {% endfor %}
+
+        {% else %}
+
+            <p>You have not created your publishing organisation.</p>
+
+            <a href="{% url 'publisher_create' %}">
+                Create Publishing Organisation
+            </a>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

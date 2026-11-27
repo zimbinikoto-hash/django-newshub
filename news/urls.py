@@ -13,6 +13,13 @@ urlpatterns = [
         views.article_detail,
         name='article_detail'
     ),
+
+    path(
+        'dashboard/',
+        views.dashboard,
+        name='dashboard'
+    ),
+
     path(
         'article/create/',
         views.article_create,
@@ -44,11 +51,10 @@ urlpatterns = [
     # Authentication URLs
     path(
         'accounts/login/',
-        auth_views.LoginView.as_view(
-            template_name='registration/login.html'
-        ),
+        views.CustomLoginView.as_view(),
         name='login'
     ),
+
     path(
         'accounts/logout/',
         auth_views.LogoutView.as_view(),
@@ -87,5 +93,31 @@ urlpatterns = [
         'article/<int:article_id>/approve/',
         views.approve_article,
         name='approve_article'
+    ),
+    path(
+        'dashboard/',
+        views.dashboard,
+        name='dashboard'
+    ),
+    path(
+        'publisher/create/',
+        views.publisher_create,
+        name='publisher_create'
+    ),
+    path(
+        'publisher/staff/',
+        views.publisher_manage_staff,
+        name='publisher_manage_staff'
+    ),
+
+    path(
+        'article/<int:article_id>/edit/',
+        views.article_update,
+        name='article_update'
+    ),
+    path(
+        'article/<int:article_id>/delete/',
+        views.article_delete,
+        name='article_delete'
     ),
 ]
