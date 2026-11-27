@@ -17,3 +17,6 @@ sqlite_backup.json
 
 # Django generated files
 staticfiles/
+
+# Environment variables
+.env

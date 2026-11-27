@@ -1,3 +1,4 @@
+from django.contrib.auth import login
 from rest_framework.authtoken.models import Token
 import requests
 from django.conf import settings
@@ -7,9 +8,32 @@ from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .forms import ArticleForm, NewsletterForm
+from .forms import (
+    ArticleForm,
+    NewsletterForm,
+    CustomUserCreationForm,
+)
+
 from .models import Article, CustomUser, Newsletter, Publisher
 APPROVED_API_URL = 'http://127.0.0.1:8000/api/approved/'
+
+
+def register(request):
+    if request.method == 'POST':
+        form = CustomUserCreationForm(request.POST)
+
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect('article_list')
+    else:
+        form = CustomUserCreationForm()
+
+    return render(
+        request,
+        'registration/register.html',
+        {'form': form}
+    )
 
 # --------------------------------------------------
 # ROLE AND PERMISSION HELPERS

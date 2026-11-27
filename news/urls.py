@@ -54,6 +54,13 @@ urlpatterns = [
         auth_views.LogoutView.as_view(),
         name='logout'
     ),
+    path(
+        'accounts/register/',
+        views.register,
+        name='register'
+    ),
+    
+
 
     # Subscription URLs
     path(

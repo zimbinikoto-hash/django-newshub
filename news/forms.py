@@ -1,7 +1,9 @@
+from django.contrib.auth.forms import UserCreationForm
+from .models import CustomUser
 
 from django import forms
 
-from .models import Article, Newsletter
+from .models import Article, CustomUser, Newsletter
 
 
 class NewsletterForm(forms.ModelForm):
@@ -22,3 +24,19 @@ class ArticleForm(forms.ModelForm):
     class Meta:
         model = Article
         fields = ['title', 'content', 'publisher']
+
+
+class CustomUserCreationForm(UserCreationForm):
+    class Meta(UserCreationForm.Meta):
+        model = CustomUser
+        fields = ('username', 'email', 'role')
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+
+        if CustomUser.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError(
+                "An account with this email address already exists."
+            )
+
+        return email
