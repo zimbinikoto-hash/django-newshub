@@ -1,10 +1,9 @@
 
 from django.contrib.auth.models import Group, Permission
-from django.db.models.signals import post_save
+from django.db.models.signals import post_migrate, post_save
 from django.dispatch import receiver
 
 from .models import CustomUser
-from django.db.models.signals import post_migrate
 
 
 @receiver(post_save, sender=CustomUser)
@@ -20,8 +19,10 @@ def assign_user_to_group(sender, instance, created, **kwargs):
     instance.groups.clear()
     instance.groups.add(group)
 
+
 @receiver(post_migrate)
 def create_role_groups(sender, **kwargs):
+    """Create role groups and assign their model permissions."""
     if sender.name != 'news':
         return
 

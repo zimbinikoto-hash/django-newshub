@@ -27,6 +27,7 @@ class Publisher(models.Model):
     )
 
     def __str__(self):
+        """Return the publisher's name."""
         return self.name
 
 
@@ -57,11 +58,13 @@ class Article(models.Model):
     approved = models.BooleanField(default=False)
 
     class Meta:
+        """Define custom permissions for articles."""
         permissions = [
             ('approve_article', 'Can approve article'),
         ]
 
     def __str__(self):
+        """Return the article title."""
         return self.title
 
 
@@ -89,6 +92,7 @@ class Newsletter(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
+        """Return the newsletter title."""
         return self.title
 
 
@@ -98,6 +102,7 @@ class CustomUser(AbstractUser):
     """
 
     class Role(models.TextChoices):
+        """Define the available user roles."""
         READER = 'READER', 'Reader'
         JOURNALIST = 'JOURNALIST', 'Journalist'
         EDITOR = 'EDITOR', 'Editor'
@@ -122,4 +127,5 @@ class CustomUser(AbstractUser):
     )
 
     def __str__(self):
+        """Return the username and assigned role."""
         return f"{self.username} ({self.role})"

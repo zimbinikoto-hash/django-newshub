@@ -10,6 +10,7 @@ class IsJournalistOrReadOnly(BasePermission):
     """
 
     def has_permission(self, request, view):
+        """Check whether the user can access the requested action."""
         if request.method in SAFE_METHODS:
             return True
 
@@ -25,6 +26,7 @@ class IsArticleAuthorOrReadOnly(BasePermission):
     """
 
     def has_object_permission(self, request, view, obj):
+        """Check whether the user can modify the article."""
         if request.method in SAFE_METHODS:
             return True
 
@@ -32,11 +34,10 @@ class IsArticleAuthorOrReadOnly(BasePermission):
 
 
 class IsReader(BasePermission):
-    """
-    Allow access only to authenticated readers.
-    """
+    """Allow access only to authenticated readers."""
 
     def has_permission(self, request, view):
+        """Check whether the authenticated user is a reader."""
         return (
             request.user.is_authenticated
             and request.user.role == CustomUser.Role.READER
@@ -44,11 +45,10 @@ class IsReader(BasePermission):
 
 
 class IsEditor(BasePermission):
-    """
-    Allow access only to authenticated editors.
-    """
+    """Allow access only to authenticated editors."""
 
     def has_permission(self, request, view):
+        """Check whether the authenticated user is an editor."""
         return (
             request.user.is_authenticated
             and request.user.role == CustomUser.Role.EDITOR
@@ -56,7 +56,10 @@ class IsEditor(BasePermission):
 
 
 class IsEditorOrJournalistAuthor(BasePermission):
+    """Allow editors and journalists to modify articles appropriately."""
+
     def has_permission(self, request, view):
+        """Check whether the user can perform the requested action."""
         if request.method in SAFE_METHODS:
             return True
 
@@ -69,6 +72,7 @@ class IsEditorOrJournalistAuthor(BasePermission):
         )
 
     def has_object_permission(self, request, view, obj):
+        """Allow editors or the article's journalist author to modify it."""
         if request.method in SAFE_METHODS:
             return True
 

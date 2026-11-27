@@ -1,7 +1,6 @@
 from django.contrib.auth import login
 from rest_framework.authtoken.models import Token
 import requests
-from django.conf import settings
 from .utils import send_article_approval_email
 from functools import wraps
 from django.core.exceptions import PermissionDenied
@@ -19,6 +18,7 @@ APPROVED_API_URL = 'http://127.0.0.1:8000/api/approved/'
 
 
 def register(request):
+    """Register a new user and log them in."""
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
 
@@ -70,6 +70,7 @@ def newsletter_permission_required(view_func):
     @wraps(view_func)
     @login_required
     def wrapper(request, *args, **kwargs):
+        """Check permissions before calling the newsletter view."""
         if not journalist_or_editor(request.user):
             raise PermissionDenied
 
@@ -85,6 +86,7 @@ def reader_permission_required(view_func):
     @wraps(view_func)
     @login_required
     def wrapper(request, *args, **kwargs):
+        """Check reader permissions before calling the view."""
         if not reader_required(request.user):
             raise PermissionDenied
 
@@ -179,6 +181,7 @@ def pending_articles(request):
         'news/pending_articles.html',
         {'articles': articles}
     )
+
 
 @login_required
 def approve_article(request, article_id):

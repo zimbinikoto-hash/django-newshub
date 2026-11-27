@@ -1,3 +1,4 @@
+
 from rest_framework.permissions import (
     IsAuthenticated,
     IsAuthenticatedOrReadOnly,
@@ -22,11 +23,10 @@ from .serializers import (
 
 
 class CustomAuthToken(ObtainAuthToken):
-    """
-    Generate an authentication token for a user.
-    """
+    """Generate an authentication token for a user."""
 
     def post(self, request, *args, **kwargs):
+        """Authenticate a user and return their token and profile."""
         serializer = self.serializer_class(
             data=request.data,
             context={'request': request}
@@ -48,9 +48,7 @@ class CustomAuthToken(ObtainAuthToken):
 
 
 class ArticleListCreateAPIView(generics.ListCreateAPIView):
-    """
-    List approved articles and allow journalists to submit articles.
-    """
+    """List approved articles and allow journalists to submit articles."""
 
     serializer_class = ArticleSerializer
     permission_classes = [
@@ -59,11 +57,13 @@ class ArticleListCreateAPIView(generics.ListCreateAPIView):
     ]
 
     def get_queryset(self):
+        """Return approved articles ordered by creation date."""
         return Article.objects.filter(
             approved=True
         ).order_by('-created_at')
 
     def perform_create(self, serializer):
+        """Save a submitted article as pending under its author."""
         serializer.save(
             author=self.request.user,
             approved=False
@@ -71,9 +71,7 @@ class ArticleListCreateAPIView(generics.ListCreateAPIView):
 
 
 class ArticleDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
-    """
-    Retrieve, update or delete an article.
-    """
+    """Retrieve, update or delete an article."""
 
     serializer_class = ArticleSerializer
     permission_classes = [
@@ -82,6 +80,7 @@ class ArticleDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
     ]
 
     def get_queryset(self):
+        """Return articles according to the user's role."""
         if (
             self.request.user.is_authenticated
             and self.request.user.role == CustomUser.Role.JOURNALIST
@@ -94,15 +93,13 @@ class ArticleDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
 
 
 class SubscribedArticlesAPIView(generics.ListAPIView):
-    """
-    Return approved articles from journalists and publishers
-    followed by the authenticated reader.
-    """
+    """Return approved articles from followed journalists and publishers."""
 
     serializer_class = ArticleSerializer
     permission_classes = [IsAuthenticated, IsReader]
 
     def get_queryset(self):
+        """Return approved articles from the reader's subscriptions."""
         reader = self.request.user
 
         journalist_articles = Article.objects.filter(
@@ -121,21 +118,19 @@ class SubscribedArticlesAPIView(generics.ListAPIView):
 
 
 class NewsletterListAPIView(generics.ListCreateAPIView):
-    """
-    Return newsletters to authenticated users.
-    """
+    """Return newsletters to authenticated users."""
 
     serializer_class = NewsletterSerializer
     queryset = Newsletter.objects.all().order_by('-created_at')
     permission_classes = [IsAuthenticated, IsEditorOrJournalistAuthor]
 
     def perform_create(self, serializer):
+        """Save a newsletter with the authenticated user as author."""
         serializer.save(author=self.request.user)
 
+
 class NewsletterDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
-    """
-    Retrieve, update or delete a newsletter.
-    """
+    """Retrieve, update or delete a newsletter."""
 
     serializer_class = NewsletterSerializer
     queryset = Newsletter.objects.all()
@@ -146,18 +141,18 @@ class NewsletterDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
 
 
 class ApprovedArticleAPIView(generics.CreateAPIView):
-    """
-    Receive approved article details from the approval view.
-    Only editors can submit approval records.
-    """
+    """Receive approved article details from the approval view."""
 
     serializer_class = ArticleSerializer
     permission_classes = [IsAuthenticated, IsEditor]
 
     def get_queryset(self):
+        """Return an empty queryset because
+        this endpoint creates no records."""
         return Article.objects.none()
 
     def create(self, request, *args, **kwargs):
+        """Verify an approved article and return its details."""
         article_id = request.data.get('article_id')
 
         article = generics.get_object_or_404(
@@ -174,9 +169,7 @@ class ApprovedArticleAPIView(generics.CreateAPIView):
 
 
 class PublisherListAPIView(generics.ListAPIView):
-    """
-    Return all publishers to authenticated users.
-    """
+    """Return all publishers to authenticated users."""
 
     serializer_class = PublisherSerializer
     queryset = Publisher.objects.all().order_by('name')

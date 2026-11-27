@@ -1,15 +1,12 @@
-from django.contrib.auth.forms import UserCreationForm
-from .models import CustomUser
 
 from django import forms
+from django.contrib.auth.forms import UserCreationForm
 
 from .models import Article, CustomUser, Newsletter
 
 
 class NewsletterForm(forms.ModelForm):
-    """
-    Form for creating and updating newsletters.
-    """
+    """Form for creating and updating newsletters."""
 
     class Meta:
         model = Newsletter
@@ -17,9 +14,7 @@ class NewsletterForm(forms.ModelForm):
 
 
 class ArticleForm(forms.ModelForm):
-    """
-    Form for journalists to create and update news articles.
-    """
+    """Form for journalists to create and update news articles."""
 
     class Meta:
         model = Article
@@ -27,11 +22,14 @@ class ArticleForm(forms.ModelForm):
 
 
 class CustomUserCreationForm(UserCreationForm):
+    """Form for registering users with a selected role."""
+
     class Meta(UserCreationForm.Meta):
         model = CustomUser
         fields = ('username', 'email', 'role')
 
     def clean_email(self):
+        """Validate that the email address is unique."""
         email = self.cleaned_data.get('email')
 
         if CustomUser.objects.filter(email__iexact=email).exists():

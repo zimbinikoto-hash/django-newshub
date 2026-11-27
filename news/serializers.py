@@ -1,15 +1,17 @@
+
 from rest_framework import serializers
+
 from .models import Article, Newsletter, Publisher, CustomUser
 
 
 class ArticleSerializer(serializers.ModelSerializer):
-    """
-    Convert Article objects to and from JSON.
-    """
+    """Convert Article objects to and from JSON."""
 
     author = serializers.StringRelatedField(read_only=True)
 
     class Meta:
+        """Define the fields included in article serialization."""
+
         model = Article
         fields = [
             'id',
@@ -30,9 +32,7 @@ class ArticleSerializer(serializers.ModelSerializer):
 
 
 class NewsletterSerializer(serializers.ModelSerializer):
-    """
-    Convert Newsletter objects to and from JSON.
-    """
+    """Convert Newsletter objects to and from JSON."""
 
     author = serializers.StringRelatedField(read_only=True)
     articles = serializers.PrimaryKeyRelatedField(
@@ -42,6 +42,8 @@ class NewsletterSerializer(serializers.ModelSerializer):
     )
 
     class Meta:
+        """Define the fields included in newsletter serialization."""
+
         model = Newsletter
         fields = [
             'id',
@@ -60,7 +62,11 @@ class NewsletterSerializer(serializers.ModelSerializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
+    """Convert user objects to and from JSON."""
+
     class Meta:
+        """Define the fields included in user serialization."""
+
         model = CustomUser
         fields = [
             'id',
@@ -72,10 +78,14 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class PublisherSerializer(serializers.ModelSerializer):
+    """Convert publisher objects to and from JSON."""
+
     journalists = serializers.StringRelatedField(many=True, read_only=True)
     editors = serializers.StringRelatedField(many=True, read_only=True)
 
     class Meta:
+        """Define the fields included in publisher serialization."""
+
         model = Publisher
         fields = [
             'id',

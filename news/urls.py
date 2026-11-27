@@ -59,8 +59,6 @@ urlpatterns = [
         views.register,
         name='register'
     ),
-    
-
 
     # Subscription URLs
     path(
