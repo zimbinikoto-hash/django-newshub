@@ -1,4 +1,4 @@
-
+from django.db.models import Prefetch, Q
 from functools import wraps
 
 import requests
@@ -148,6 +148,7 @@ def register(request):
 # ROLE-BASED DASHBOARD
 # --------------------------------------------------
 
+
 @login_required
 def dashboard(request):
     """Display a dashboard according to the user's role."""
@@ -159,17 +160,42 @@ def dashboard(request):
     }
 
     if user.role == CustomUser.Role.READER:
+        subscribed_publishers = user.subscribed_publishers.all()
+        subscribed_journalists = user.subscribed_journalists.all()
 
-        context['subscribed_publishers'] = (
-            user.subscribed_publishers.all()
-        )
+        context['subscriptions'] = subscribed_publishers
 
-        context['subscribed_journalists'] = (
-            user.subscribed_journalists.all()
-        )
+        context['feed_articles'] = Article.objects.filter(
+            approved=True
+        ).filter(
+            Q(author__in=subscribed_journalists)
+            | Q(publisher__in=subscribed_publishers)
+        ).distinct().order_by('-created_at')
+
+        context['feed_newsletters'] = Newsletter.objects.filter(
+            Q(author__in=subscribed_journalists)
+            | Q(
+                author__publisher_journalist_affiliations__in=(
+                    subscribed_publishers
+                )
+            )
+            | Q(
+                author__publisher_editor_affiliations__in=(
+                    subscribed_publishers
+                )
+            )
+        ).filter(
+            articles__approved=True
+        ).distinct().prefetch_related(
+            Prefetch(
+                'articles',
+                queryset=Article.objects.filter(
+                    approved=True
+                ).order_by('-created_at')
+            )
+        ).order_by('-created_at')
 
     elif user.role == CustomUser.Role.JOURNALIST:
-
         context['articles'] = Article.objects.filter(
             author=user
         ).order_by('-created_at')
@@ -179,12 +205,11 @@ def dashboard(request):
         ).order_by('-created_at')
 
     elif user.role == CustomUser.Role.EDITOR:
-
-        context['articles'] = Article.objects.all().order_by(
+        context['articles'] = editor_articles(user).order_by(
             '-created_at'
         )
 
-        context['pending_articles'] = Article.objects.filter(
+        context['pending_articles'] = editor_articles(user).filter(
             approved=False
         ).order_by('-created_at')
 
@@ -193,7 +218,6 @@ def dashboard(request):
         )
 
     elif user.role == CustomUser.Role.PUBLISHER:
-
         publisher = Publisher.objects.filter(
             owner=user
         ).first()
@@ -284,16 +308,34 @@ def publisher_manage_staff(request):
     )
 
 
+def editor_articles(user):
+    """Return articles belonging to publishers assigned to an editor."""
+
+    return Article.objects.filter(
+        publisher__editors=user
+    )
+
 # --------------------------------------------------
 # ARTICLE VIEWS
 # --------------------------------------------------
 
-def article_list(request):
-    """Display all approved news articles."""
 
-    articles = Article.objects.filter(
-        approved=True
-    ).order_by('-created_at')
+@login_required
+def article_list(request):
+    """Display approved articles according to the user's role."""
+
+    articles = Article.objects.filter(approved=True)
+
+    if request.user.role == CustomUser.Role.READER:
+        subscribed_publishers = request.user.subscribed_publishers.all()
+        subscribed_journalists = request.user.subscribed_journalists.all()
+
+        articles = articles.filter(
+            Q(author__in=subscribed_journalists)
+            | Q(publisher__in=subscribed_publishers)
+        )
+
+    articles = articles.distinct().order_by('-created_at')
 
     return render(
         request,
@@ -319,7 +361,16 @@ def article_detail(request, article_id):
             if article.author != request.user:
                 raise PermissionDenied
 
-        elif request.user.role != CustomUser.Role.EDITOR:
+        elif request.user.role == CustomUser.Role.EDITOR:
+            if (
+                article.publisher_id is None
+                or not article.publisher.editors.filter(
+                    id=request.user.id
+                ).exists()
+            ):
+                raise PermissionDenied
+
+        else:
             raise PermissionDenied
 
     return render(
@@ -331,10 +382,10 @@ def article_detail(request, article_id):
 
 @role_required(CustomUser.Role.JOURNALIST)
 def article_create(request):
-    """Allow journalists to submit articles for approval."""
+    """Allow journalists to submit articles."""
 
     if request.method == 'POST':
-        form = ArticleForm(request.POST)
+        form = ArticleForm(request.POST, user=request.user)
 
         if form.is_valid():
             article = form.save(commit=False)
@@ -345,7 +396,7 @@ def article_create(request):
             return redirect('dashboard')
 
     else:
-        form = ArticleForm()
+        form = ArticleForm(user=request.user)
 
     return render(
         request,
@@ -363,23 +414,27 @@ def article_create(request):
     CustomUser.Role.EDITOR,
 )
 def article_update(request, article_id):
-    """Journalists edit their own articles; editors edit any article."""
+    """Journalists edit their own articles; editors edit assigned articles."""
 
     article = get_object_or_404(
         Article,
         id=article_id,
     )
 
-    if (
-        request.user.role == CustomUser.Role.JOURNALIST
-        and article.author != request.user
-    ):
+    if request.user.role == CustomUser.Role.JOURNALIST:
+        if article.author != request.user:
+            raise PermissionDenied
+
+    elif article.publisher_id is None or not article.publisher.editors.filter(
+        id=request.user.id
+    ).exists():
         raise PermissionDenied
 
     if request.method == 'POST':
         form = ArticleForm(
             request.POST,
             instance=article,
+            user=request.user,
         )
 
         if form.is_valid():
@@ -387,7 +442,10 @@ def article_update(request, article_id):
             return redirect('article_detail', article_id=article.id)
 
     else:
-        form = ArticleForm(instance=article)
+        form = ArticleForm(
+            instance=article,
+            user=request.user,
+        )
 
     return render(
         request,
@@ -405,18 +463,27 @@ def article_update(request, article_id):
     CustomUser.Role.EDITOR,
 )
 def article_delete(request, article_id):
-    """Journalists delete their own articles; editors delete any article."""
+    """Allow journalists to delete their own articles and
+    editors to delete articles from assigned publishers.
+    """
 
     article = get_object_or_404(
         Article,
         id=article_id,
     )
 
-    if (
-        request.user.role == CustomUser.Role.JOURNALIST
-        and article.author != request.user
-    ):
-        raise PermissionDenied
+    if request.user.role == CustomUser.Role.JOURNALIST:
+        if article.author != request.user:
+            raise PermissionDenied
+
+    elif request.user.role == CustomUser.Role.EDITOR:
+        if (
+            article.publisher_id is None
+            or not article.publisher.editors.filter(
+                id=request.user.id
+            ).exists()
+        ):
+            raise PermissionDenied
 
     if request.method == 'POST':
         article.delete()
@@ -431,9 +498,9 @@ def article_delete(request, article_id):
 
 @role_required(CustomUser.Role.EDITOR)
 def pending_articles(request):
-    """Display articles awaiting editorial approval."""
+    """Display pending articles from assigned publishers only."""
 
-    articles = Article.objects.filter(
+    articles = editor_articles(request.user).filter(
         approved=False
     ).order_by('-created_at')
 
@@ -446,12 +513,12 @@ def pending_articles(request):
 
 @role_required(CustomUser.Role.EDITOR)
 def approve_article(request, article_id):
-    """Allow editors to approve articles and notify subscribers."""
+    """Allow assigned editors to approve articles."""
 
     if request.method == 'POST':
 
         article = get_object_or_404(
-            Article,
+            editor_articles(request.user),
             id=article_id,
             approved=False,
         )
@@ -475,15 +542,38 @@ def approve_article(request, article_id):
                 timeout=10,
             )
         except requests.RequestException:
-            # The article remains approved even if the API is unavailable.
+            # The article remains approved if the API is unavailable.
             pass
 
     return redirect('pending_articles')
 
 
+@role_required(CustomUser.Role.JOURNALIST)
+def publish_independent_article(request, article_id):
+    """Allow journalists to publish their own independent articles."""
+
+    if request.method == 'POST':
+
+        article = get_object_or_404(
+            Article,
+            id=article_id,
+            author=request.user,
+            publisher__isnull=True,
+            approved=False,
+        )
+
+        article.approved = True
+        article.save()
+
+        send_article_approval_email(article, request)
+
+    return redirect('dashboard')
+
+
 # --------------------------------------------------
 # NEWSLETTER VIEWS
 # --------------------------------------------------
+
 
 @role_required(
     CustomUser.Role.READER,
@@ -491,9 +581,38 @@ def approve_article(request, article_id):
     CustomUser.Role.EDITOR,
 )
 def newsletter_list(request):
-    """Allow readers, journalists and editors to view newsletters."""
+    """Display newsletters according to the user's role."""
 
-    newsletters = Newsletter.objects.all().order_by('-created_at')
+    newsletters = Newsletter.objects.all()
+
+    if request.user.role == CustomUser.Role.READER:
+        subscribed_publishers = request.user.subscribed_publishers.all()
+        subscribed_journalists = request.user.subscribed_journalists.all()
+
+        newsletters = newsletters.filter(
+            Q(author__in=subscribed_journalists)
+            | Q(
+                author__publisher_journalist_affiliations__in=(
+                    subscribed_publishers
+                )
+            )
+            | Q(
+                author__publisher_editor_affiliations__in=(
+                    subscribed_publishers
+                )
+            )
+        ).filter(
+            articles__approved=True
+        ).distinct().prefetch_related(
+            Prefetch(
+                'articles',
+                queryset=Article.objects.filter(
+                    approved=True
+                ).order_by('-created_at')
+            )
+        )
+
+    newsletters = newsletters.order_by('-created_at')
 
     return render(
         request,
@@ -502,9 +621,12 @@ def newsletter_list(request):
     )
 
 
-@role_required(CustomUser.Role.JOURNALIST)
+@role_required(
+    CustomUser.Role.JOURNALIST,
+    CustomUser.Role.EDITOR,
+)
 def newsletter_create(request):
-    """Allow journalists to create newsletters."""
+    """Allow journalists and editors to create newsletters."""
 
     if request.method == 'POST':
         form = NewsletterForm(request.POST)

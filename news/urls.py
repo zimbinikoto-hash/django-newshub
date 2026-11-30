@@ -94,11 +94,13 @@ urlpatterns = [
         views.approve_article,
         name='approve_article'
     ),
+
     path(
-        'dashboard/',
-        views.dashboard,
-        name='dashboard'
+        'article/<int:article_id>/publish/',
+        views.publish_independent_article,
+        name='publish_independent_article'
     ),
+
     path(
         'publisher/create/',
         views.publisher_create,

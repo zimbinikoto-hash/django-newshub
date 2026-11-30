@@ -1,6 +1,6 @@
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 
-from .models import CustomUser
+from .models import Article, CustomUser
 
 
 class IsJournalistOrReadOnly(BasePermission):
@@ -72,11 +72,19 @@ class IsEditorOrJournalistAuthor(BasePermission):
         )
 
     def has_object_permission(self, request, view, obj):
-        """Allow editors or the article's journalist author to modify it."""
+        """Check object-level permissions for articles and newsletters."""
         if request.method in SAFE_METHODS:
             return True
 
         if request.user.role == CustomUser.Role.EDITOR:
+            if isinstance(obj, Article):
+                return (
+                    obj.publisher is not None
+                    and obj.publisher.editors.filter(
+                        id=request.user.id
+                    ).exists()
+                )
+
             return True
 
         return obj.author == request.user

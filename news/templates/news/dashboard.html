@@ -15,27 +15,17 @@
 
         <h2>Reader Dashboard</h2>
 
-        <p>You can read articles and newsletters and manage your subscriptions.</p>
-
-        <a href="{% url 'article_list' %}">
-            Read Articles
-        </a>
-
-        <br><br>
-
-        <a href="{% url 'newsletter_list' %}">
-            View Newsletters
-        </a>
-
-        <br><br>
+        <p>Your personalised news feed, based on your subscriptions.</p>
 
         <a href="{% url 'subscription_list' %}">
             Manage Subscriptions
         </a>
 
+        <hr>
+
         <h3>Your Subscribed Publishers</h3>
 
-        {% for publisher in subscribed_publishers %}
+        {% for publisher in subscriptions %}
             <p>{{ publisher.name }}</p>
         {% empty %}
             <p>No publisher subscriptions yet.</p>
@@ -47,6 +37,60 @@
             <p>{{ journalist.username }}</p>
         {% empty %}
             <p>No journalist subscriptions yet.</p>
+        {% endfor %}
+
+        <hr>
+
+        <h3>My Articles Feed</h3>
+
+        {% for article in feed_articles %}
+
+            <h4>
+                <a href="{% url 'article_detail' article.id %}">
+                    {{ article.title }}
+                </a>
+            </h4>
+
+            <p>By {{ article.author.username }}</p>
+
+            {% if article.publisher %}
+                <p>Publisher: {{ article.publisher.name }}</p>
+            {% else %}
+                <p>Independent journalist</p>
+            {% endif %}
+
+            <p>{{ article.created_at|date:"d M Y" }}</p>
+
+        {% empty %}
+            <p>No articles available from your subscriptions yet.</p>
+        {% endfor %}
+
+        <hr>
+
+        <h3>My Newsletters Feed</h3>
+
+        {% for newsletter in feed_newsletters %}
+
+            <h4>{{ newsletter.title }}</h4>
+
+            <p>{{ newsletter.description }}</p>
+
+            <p>By {{ newsletter.author.username }}</p>
+
+            <h5>Articles in this newsletter</h5>
+
+            {% for article in newsletter.articles.all %}
+                <p>
+                    <a href="{% url 'article_detail' article.id %}">
+                        {{ article.title }}
+                    </a>
+                </p>
+            {% empty %}
+                <p>No approved articles in this newsletter.</p>
+            {% endfor %}
+
+        {% empty %}
+            <p>No newsletters available from your subscriptions yet.</p>
         {% endfor %}
 
 
@@ -79,11 +123,21 @@
 
                 <p>
                     {% if article.approved %}
-                        Approved
+                        Published
+                    {% elif article.publisher %}
+                        Awaiting Editor Approval
                     {% else %}
-                        Awaiting Approval
+                        Independent Article - Ready to Publish
                     {% endif %}
                 </p>
+
+                {% if not article.approved and not article.publisher %}
+                    <form method="POST"
+                        action="{% url 'publish_independent_article' article.id %}">
+                        {% csrf_token %}
+                        <button type="submit">Publish</button>
+                    </form>
+                {% endif %}
 
                 <a href="{% url 'article_update' article.id %}">
                     Edit
@@ -129,11 +183,17 @@
 
         <br><br>
 
+        <a href="{% url 'newsletter_create' %}">
+            Create Newsletter
+        </a>
+
+        <br><br>
+
         <a href="{% url 'newsletter_list' %}">
             View Newsletters
         </a>
 
-        <h3>All Articles</h3>
+        <h3>Articles from Assigned Publishers</h3>
 
         {% for article in articles %}
 
@@ -144,9 +204,9 @@
 
                 <p>
                     {% if article.approved %}
-                        Approved
+                        Published
                     {% else %}
-                        Awaiting Approval
+                        Awaiting Editor Approval
                     {% endif %}
                 </p>
 
@@ -157,11 +217,10 @@
                 <a href="{% url 'article_delete' article.id %}">
                     Delete
                 </a>
-
             </div>
 
         {% empty %}
-            <p>No articles available.</p>
+            <p>No articles available from your assigned publishers.</p>
         {% endfor %}
 
         <h3>All Newsletters</h3>
@@ -199,7 +258,9 @@
 
             {% if publisher.website %}
                 <p>
-                    <a href="{{ publisher.website }}" target="_blank" rel="noopener noreferrer">
+                    <a href="{{ publisher.website }}"
+                        target="_blank"
+                        rel="noopener noreferrer">
                         Visit Website
                     </a>
                 </p>

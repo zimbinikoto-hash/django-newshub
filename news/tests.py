@@ -80,11 +80,19 @@ class ArticleAPITests(APITestCase):
     @patch('news.views.requests.post')
     @patch('news.views.send_article_approval_email')
     def test_editor_can_approve_article(self, mock_email, mock_api):
-        """Allow editors to approve articles and trigger notifications."""
+        """Allow assigned editors to approve articles and trigger
+        notifications."""
+        publisher = Publisher.objects.create(
+            name='Test Publisher'
+        )
+        publisher.editors.add(self.editor)
+        publisher.journalists.add(self.journalist)
+
         article = Article.objects.create(
             title='Article Awaiting Approval',
             content='Testing editor approval.',
             author=self.journalist,
+            publisher=publisher,
             approved=False
         )
 
@@ -143,17 +151,14 @@ class ArticleAPITests(APITestCase):
 
     def test_reader_can_view_subscribed_articles(self):
         """Return articles from sources the reader follows."""
-        # Subscribe the reader to a journalist.
         self.reader.subscribed_journalists.add(self.journalist)
 
-        # Create another journalist the reader does not follow.
         other_journalist = CustomUser.objects.create_user(
             username='other_journalist',
             password='testpass123',
             role=CustomUser.Role.JOURNALIST
         )
 
-        # Create publishers.
         subscribed_publisher = Publisher.objects.create(
             name='Subscribed Publisher'
         )
@@ -162,10 +167,8 @@ class ArticleAPITests(APITestCase):
             name='Unsubscribed Publisher'
         )
 
-        # Subscribe the reader to one publisher.
         self.reader.subscribed_publishers.add(subscribed_publisher)
 
-        # Create articles from subscribed and unsubscribed sources.
         Article.objects.create(
             title='Followed Journalist Article',
             content='From a followed journalist.',
@@ -202,20 +205,24 @@ class ArticleAPITests(APITestCase):
 
         self.assertEqual(response.status_code, 200)
 
-        # Subscribed content must be returned.
         self.assertContains(response, 'Followed Journalist Article')
         self.assertContains(response, 'Subscribed Publisher Article')
 
-        # Unsubscribed content must not be returned.
         self.assertNotContains(response, 'Unfollowed Journalist Article')
         self.assertNotContains(response, 'Unsubscribed Publisher Article')
 
     def test_editor_can_delete_article(self):
-        """Allow editors to delete articles."""
+        """Allow editors to delete articles from assigned publishers."""
+        publisher = Publisher.objects.create(
+            name='Test Publisher'
+        )
+        publisher.editors.add(self.editor)
+
         article = Article.objects.create(
             title='Article to Delete',
             content='Testing editor deletion.',
             author=self.journalist,
+            publisher=publisher,
             approved=True
         )
 
@@ -313,11 +320,17 @@ class ArticleAPITests(APITestCase):
         )
 
     def test_editor_can_update_article(self):
-        """Allow editors to update articles."""
+        """Allow editors to update articles from assigned publishers."""
+        publisher = Publisher.objects.create(
+            name='Test Publisher'
+        )
+        publisher.editors.add(self.editor)
+
         article = Article.objects.create(
             title='Original Article Title',
             content='Original content.',
             author=self.journalist,
+            publisher=publisher,
             approved=True
         )
 
@@ -461,8 +474,8 @@ class ArticleAPITests(APITestCase):
         )
 
     def test_journalist_cannot_update_another_journalists_newsletter(self):
-        """Prevent journalists from updating
-        another journalist's newsletter."""
+        """Prevent journalists from updating another
+        journalist's newsletter."""
         other_journalist = CustomUser.objects.create_user(
             username='newsletter_journalist',
             password='testpass123',

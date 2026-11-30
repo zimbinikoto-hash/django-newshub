@@ -17,6 +17,12 @@ class NewsletterForm(forms.ModelForm):
         model = Newsletter
         fields = ['title', 'description', 'articles']
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['articles'].queryset = Article.objects.filter(
+            approved=True
+        ).order_by('-created_at')
+
 
 class ArticleForm(forms.ModelForm):
     """Form for journalists to create and update articles."""
@@ -24,6 +30,25 @@ class ArticleForm(forms.ModelForm):
     class Meta:
         model = Article
         fields = ['title', 'content', 'publisher']
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if user and user.role == CustomUser.Role.JOURNALIST:
+            publishers = Publisher.objects.filter(
+                journalists=user
+            )
+
+            self.fields['publisher'].queryset = publishers
+
+            if publishers.exists():
+                self.fields['publisher'].required = True
+
+            if self.instance and self.instance.pk:
+                self.fields['publisher'].disabled = True
+
+        elif user and user.role == CustomUser.Role.EDITOR:
+            self.fields['publisher'].disabled = True
 
 
 class CustomUserCreationForm(UserCreationForm):
