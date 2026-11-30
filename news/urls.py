@@ -96,12 +96,6 @@ urlpatterns = [
     ),
 
     path(
-        'article/<int:article_id>/publish/',
-        views.publish_independent_article,
-        name='publish_independent_article'
-    ),
-
-    path(
         'publisher/create/',
         views.publisher_create,
         name='publisher_create'
@@ -121,5 +115,10 @@ urlpatterns = [
         'article/<int:article_id>/delete/',
         views.article_delete,
         name='article_delete'
+    ),
+    path(
+        'article/<int:article_id>/publish/',
+        views.publish_independent_article,
+        name='publish_independent_article'
     ),
 ]
