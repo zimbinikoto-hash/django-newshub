@@ -1,3 +1,9 @@
+"""
+Utility functions for the NewsHub application.
+
+Provides email notifications to readers when articles they
+follow are approved.
+"""
 from django.core.mail import send_mail
 from django.urls import reverse
 from django.conf import settings
