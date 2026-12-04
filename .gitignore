@@ -1,14 +1,21 @@
 # Environment variables and secrets
 .env
+.env.*
 
 # Python
 __pycache__/
 *.py[cod]
+*.log
 
 # Virtual environments
 venv/
 .venv/
 myenv/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
 
 # Database files and backups
 db.sqlite3
@@ -18,5 +25,10 @@ sqlite_backup.json
 # Django generated files
 staticfiles/
 
-# Environment variables
-.env
+# IDE and editor files
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
