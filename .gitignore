@@ -35,6 +35,7 @@ staticfiles/
 Thumbs.db
 
 # Sphinx documentation build output
-docs/build/
 docs/source/_build/
 docs/source/.doctrees/
+docs/build/.doctrees/
+docs/build/.buildinfo
