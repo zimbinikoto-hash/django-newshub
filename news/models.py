@@ -1,3 +1,10 @@
+"""
+Database models for the NewsHub application.
+
+Defines publishers, articles, newsletters, and custom users.
+Includes relationships between news organisations, content
+contributors, and readers.
+"""
 
 from django.db import models
 from django.contrib.auth.models import AbstractUser
