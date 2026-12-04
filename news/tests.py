@@ -1,4 +1,9 @@
+"""
+Test cases for the NewsHub application.
 
+Verifies REST API functionality, user permissions, article and
+newsletter operations, subscriptions, and article approvals.
+"""
 from unittest.mock import patch
 
 from rest_framework.test import APITestCase
