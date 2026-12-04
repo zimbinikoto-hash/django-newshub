@@ -1,4 +1,9 @@
+"""
+Serializers for the NewsHub REST API.
 
+Convert articles, newsletters, users, and publishers
+between Django model instances and JSON representations.
+"""
 from rest_framework import serializers
 
 from .models import Article, Newsletter, Publisher, CustomUser
