@@ -1,4 +1,9 @@
+"""
+API views for the NewsHub application.
 
+Provides REST API endpoints for authentication, articles,
+newsletters, subscriptions, publishers, and article approvals.
+"""
 from rest_framework.permissions import (
     IsAuthenticated,
     IsAuthenticatedOrReadOnly,
