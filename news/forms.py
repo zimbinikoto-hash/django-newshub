@@ -1,3 +1,9 @@
+"""
+Forms used by the NewsHub application.
+
+Provides forms for managing articles, newsletters, user registration,
+publisher organisations, and publisher staff assignments.
+"""
 
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
