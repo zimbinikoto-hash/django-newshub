@@ -1,4 +1,9 @@
+"""
+Signals for the NewsHub application.
 
+Automatically assigns users to Django groups based on their
+roles and creates role groups with the appropriate permissions.
+"""
 from django.contrib.auth.models import Group, Permission
 from django.db.models.signals import post_migrate, post_save
 from django.dispatch import receiver
