@@ -1,44 +1,48 @@
-# NewsHub – Django News Application
+# NewsHub - Django News Application
 
-1. Project Overview
+## 1. Project Overview
 
-NewsHub is a web-based news publishing platform developed using Django and Django REST Framework. It allows readers to access approved news articles, journalists to create and manage their content, and editors to review and approve articles before publication.
+NewsHub is a web-based news publishing platform developed using Django and Django REST Framework. It allows readers to access approved news articles, journalists to create and manage their content, editors to review and approve articles, and publishers to manage their publishing activities.
 
 The platform also provides a RESTful API for authorised access to news content.
 
-2. Key Features
+## 2. Key Features
 
-- **Role-based access control:** Reader, Journalist and Editor roles.
+- **Role-based access control:** Reader, Journalist, Editor and Publisher roles.
 - **Article management:** Journalists can create, update and manage their own articles.
 - **Editorial workflow:** Editors review and approve submitted articles.
+- **Publisher management:** Publishers can manage publisher information and assigned journalists and editors.
 - **Reader subscriptions:** Readers can subscribe to publishers and independent journalists.
 - **Newsletters:** Journalists and editors can create and manage newsletters.
 - **Email notifications:** Subscribers receive email notifications when articles are approved.
 - **REST API:** Access approved articles and subscribed content.
 - **Token authentication:** API authentication using Django REST Framework tokens.
 
-3. Technologies Used
+## 3. Technologies Used
 
-- Python
+- Python 3.14
 - Django 6.1.2
-- Django REST Framework
+- Django REST Framework 3.18.3
 - MariaDB
 - MySQL Client
-- HTML
-- CSS
+- python-dotenv
+- HTML and CSS
+- Docker and Docker Compose
+- Sphinx
 - Git and GitHub
 
- 4. User Roles
+## 4. User Roles
 
 | Role | Responsibilities |
 |---|---|
 | Reader | View approved articles and access subscribed content |
 | Journalist | Create and manage own articles and newsletters |
 | Editor | Review, approve and manage articles |
+| Publisher | Manage publisher information and assigned journalists and editors |
 
-5. Prerequisites
+## 5. Prerequisites
 
-Before installing NewsHub, ensure that you have:
+### For local installation
 
 - Python 3.14 or a compatible version.
 - Git installed.
@@ -46,9 +50,14 @@ Before installing NewsHub, ensure that you have:
 - A terminal or command prompt.
 - A code editor such as Visual Studio Code.
 
- 6. Installation and Setup
+### For Docker installation
 
-Step 1: Clone the repository
+- Docker Desktop installed and running.
+- Docker Compose available.
+
+## 6. Installation and Setup Using Python Virtual Environment
+
+### Step 1: Clone the repository
 
 Open a terminal and run:
 
@@ -62,7 +71,7 @@ Navigate into the project directory:
 cd django-newshub
 ```
 
- Step 2: Create a virtual environment
+### Step 2: Create a virtual environment
 
 Create a virtual environment:
 
@@ -82,7 +91,7 @@ On macOS or Linux:
 source venv/bin/activate
 ```
 
- Step 3: Install dependencies
+### Step 3: Install dependencies
 
 Upgrade pip:
 
@@ -96,7 +105,7 @@ Install the project requirements:
 pip install -r requirements.txt
 ```
 
- Step 4: Configure environment variables
+### Step 4: Configure environment variables
 
 Create your local environment file by copying the example template.
 
@@ -134,8 +143,6 @@ EMAIL_HOST_PASSWORD=your-email-app-password
 DEFAULT_FROM_EMAIL=your-email@example.com
 ```
 
-The database name and username can be customised to match your own MariaDB configuration. Ensure that the database credentials in `.env` match the database and user you create.
-
 Generate a new Django secret key using:
 
 ```bash
@@ -144,9 +151,11 @@ python -c "from django.core.management.utils import get_random_secret_key; print
 
 Copy the generated value into `DJANGO_SECRET_KEY`.
 
-**Important:** Never commit your actual `.env` file or share your database password, email credentials or Django secret key. The `.env` file should be excluded through `.gitignore`.
+The database name, username and password must match your MariaDB configuration.
 
- Step 5: Create the MariaDB database and user
+**Important:** Never commit your actual `.env` file or share your database password, email credentials or Django secret key.
+
+### Step 5: Create the MariaDB database and user
 
 Start MariaDB and log in using an account with database administration privileges:
 
@@ -184,20 +193,17 @@ Exit MariaDB:
 EXIT;
 ```
 
-Use the same database name, username and password in your `.env` file.
-
-If you customise the database name or username, use those same values in the SQL commands above. Also ensure the MariaDB account host matches the `DB_HOST` connection configuration.
+Use the same database name, username and password in your `.env` file. Ensure the MariaDB account host matches your database connection configuration.
 
 The database configuration is managed through environment variables in `news_app/settings.py`:
 
-- Database engine: MySQL/MariaDB
 - Database name: `DB_NAME`
 - Database user: `DB_USER`
 - Database password: `DB_PASSWORD`
-- Host: `DB_HOST`
-- Port: `DB_PORT`
+- Database host: `DB_HOST`
+- Database port: `DB_PORT`
 
- Step 6: Run database migrations
+### Step 6: Run database migrations
 
 Apply the Django migrations:
 
@@ -205,7 +211,7 @@ Apply the Django migrations:
 python manage.py migrate
 ```
 
-Step 7: Create an administrator account
+### Step 7: Create an administrator account
 
 Create a Django superuser:
 
@@ -215,7 +221,7 @@ python manage.py createsuperuser
 
 Follow the prompts to configure the administrator account.
 
- Step 8: Start the development server
+### Step 8: Start the development server
 
 Run:
 
@@ -231,7 +237,64 @@ The Django administration interface is available at:
 
 http://127.0.0.1:8000/admin/
 
-7. Running Automated Tests
+## 7. Running NewsHub with Docker
+
+NewsHub can also be run using Docker and Docker Compose. This allows the application and MariaDB database to run in separate containers without requiring a local MariaDB installation.
+
+### Step 1: Create the Docker environment file
+
+Copy the example environment file:
+
+**Windows PowerShell:**
+
+```powershell
+Copy-Item .env.example .env.docker
+```
+
+Open `.env.docker` and configure the following values:
+
+```dotenv
+DJANGO_SECRET_KEY=your-generated-django-secret-key
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+
+DB_NAME=newshub_db
+DB_USER=newshub_user
+DB_PASSWORD=your-database-password
+DB_ROOT_PASSWORD=your-database-root-password
+```
+
+Generate a Django secret key using the command in section 6. Choose strong, separate passwords for the database user and database root account.
+
+**Important:** Keep `.env.docker` private. Never commit it to GitHub.
+
+### Step 2: Build and start the containers
+
+Run:
+
+```bash
+docker compose --env-file .env.docker up --build
+```
+
+Docker Compose builds the NewsHub image, starts the MariaDB database, waits for the database to become healthy, and applies Django database migrations.
+
+### Step 3: Access NewsHub
+
+Open the following address in your browser:
+
+http://localhost:8000/
+
+### Step 4: Stop the containers
+
+Press `Ctrl + C` in the terminal, then run:
+
+```bash
+docker compose --env-file .env.docker down
+```
+
+The MariaDB data is stored in a Docker volume and is preserved when the containers are stopped and removed.
+
+## 8. Running Automated Tests
 
 To execute the project's automated test suite, run:
 
@@ -241,7 +304,7 @@ python manage.py test
 
 The tests cover application functionality, role-based permissions and access control.
 
- 8. REST API
+## 9. REST API
 
 NewsHub provides REST API endpoints for accessing news content.
 
@@ -251,16 +314,19 @@ NewsHub provides REST API endpoints for accessing news content.
 | `/api/articles/subscribed/` | GET | Retrieve articles from subscribed publishers and journalists |
 | `/api/articles/<id>/` | GET | Retrieve an individual article |
 | `/api/token/` | POST | Obtain an authentication token |
+| `/api/newsletters/` | GET | Retrieve newsletters |
+| `/api/publishers/` | GET | Retrieve publishers |
+| `/api/approved/` | POST | Process article approval notifications |
 
 Authenticated users can access API functionality according to their assigned roles and permissions.
 
-9. Email Configuration
+## 10. Email Configuration
 
 NewsHub uses Django's email functionality to send subscription and article notification emails to users.
 
-Development Email Configuration
+### Development Email Configuration
 
-By default, NewsHub uses Django's console email backend during local development.
+By default, NewsHub uses Django's console email backend during local development:
 
 ```dotenv
 EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
@@ -268,9 +334,9 @@ EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
 
 With this configuration, email messages are displayed in the terminal rather than delivered to real email accounts.
 
-This allows developers to test email functionality without requiring an SMTP server or sending actual emails.
+This allows developers to test email functionality without requiring an SMTP server.
 
-### Production Email Configuration (Live Emails)
+### Production Email Configuration
 
 When deploying NewsHub to a live production environment, the email backend can be changed to Django's SMTP email backend.
 
@@ -289,8 +355,6 @@ DEFAULT_FROM_EMAIL=your-email@example.com
 ```
 
 Replace the example SMTP details with the credentials and server settings provided by your email service provider.
-
-**Email environment variables explained:**
 
 | Variable | Description |
 |---|---|
@@ -311,16 +375,32 @@ Replace the example SMTP details with the credentials and server settings provid
 - Set `DEBUG=False` and configure `ALLOWED_HOSTS` appropriately when deploying to production.
 - Verify that your email provider permits outgoing SMTP connections.
 
-The SMTP backend is activated automatically when the production environment variables are configured. The console backend remains the default when no alternative `EMAIL_BACKEND` is supplied.
+## 11. Project Documentation
 
-10. Security Notes
+NewsHub includes technical documentation generated using Sphinx.
 
-- Keep `.env` out of version control.
+The documentation source files are located in:
+
+`docs/source/`
+
+The generated HTML documentation is stored in:
+
+`docs/build/`
+
+To view the documentation, open:
+
+`docs/build/index.html`
+
+The documentation covers the project overview, application modules, models, views, forms and API functionality.
+
+## 12. Security Notes
+
+- Keep `.env` and `.env.docker` out of version control.
 - Do not publish database passwords, SMTP credentials or Django secret keys.
-- Use a unique secret key and strong database password.
+- Use a unique secret key and strong database passwords.
 - The included development settings (`DEBUG=True`) are intended for local development, not production deployment.
 - Production deployment should use secure settings and restrict access to privileged roles.
 
-11. Author
+## 13. Author
 
 Zimbini Koto
