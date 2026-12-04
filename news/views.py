@@ -1,3 +1,9 @@
+"""
+Views for the NewsHub application.
+
+Handles user authentication, role-based dashboards, publisher
+management, article and newsletter operations, and subscriptions.
+"""
 from django.db.models import Prefetch, Q
 from functools import wraps
 
@@ -34,11 +40,11 @@ def role_required(*roles):
     """Allow access only to authenticated users with specified roles."""
 
     def decorator(view_func):
+        """Wrap a view with role-based access control."""
 
         @login_required
         @wraps(view_func)
         def wrapper(request, *args, **kwargs):
-
             if request.user.role not in roles:
                 raise PermissionDenied
 
@@ -118,8 +124,10 @@ class CustomLoginView(LoginView):
 
     template_name = 'registration/login.html'
 
-    def get_success_url(self):
-        return reverse('dashboard')
+
+def get_success_url(self):
+    """Return the URL of the user's dashboard after login."""
+    return reverse('dashboard')
 
 
 def register(request):
