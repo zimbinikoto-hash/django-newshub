@@ -1,3 +1,9 @@
+"""
+Application configuration for the NewsHub application.
+
+Registers the News application and loads its signal handlers
+when Django starts.
+"""
 from django.apps import AppConfig
 
 
