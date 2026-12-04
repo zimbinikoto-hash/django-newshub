@@ -1,3 +1,9 @@
+"""
+Custom REST API permissions for the NewsHub application.
+
+Controls access to articles and newsletters based on user roles,
+authentication status, and content ownership.
+"""
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 
 from .models import Article, CustomUser
