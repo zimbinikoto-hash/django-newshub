@@ -1,4 +1,9 @@
+"""
+URL configuration for the NewsHub application.
 
+Maps application routes to views for articles, newsletters,
+authentication, subscriptions, and publisher management.
+"""
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
