@@ -1,0 +1,39 @@
+﻿services:
+  db:
+    image: mariadb:11.4
+    restart: always
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-newshub_db}
+      MARIADB_USER: ${DB_USER:-newshub_user}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Please set DB_PASSWORD in your .env file}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Please set DB_ROOT_PASSWORD in your .env file}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: always
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Please set DJANGO_SECRET_KEY in your .env file}
+      DEBUG: ${DEBUG:-True}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DB_NAME: ${DB_NAME:-newshub_db}
+      DB_USER: ${DB_USER:-newshub_user}
+      DB_PASSWORD: ${DB_PASSWORD:?Please set DB_PASSWORD in your .env file}
+      DB_HOST: db
+      DB_PORT: 3306
+      EMAIL_BACKEND: ${EMAIL_BACKEND:-django.core.mail.backends.console.EmailBackend}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mariadb_data:
