@@ -1,3 +1,9 @@
+"""
+URL configuration for the NewsHub REST API.
+
+Maps API routes to views for authentication, articles,
+newsletters, publishers, and article approval integration.
+"""
 from django.urls import path
 
 from .api_views import (
