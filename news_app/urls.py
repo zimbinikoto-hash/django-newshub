@@ -1,3 +1,9 @@
+"""
+URL configuration for the NewsHub project.
+
+Routes requests to the Django admin site, NewsHub web
+application, and REST API endpoints.
+"""
 from django.contrib import admin
 from django.urls import path, include
 
